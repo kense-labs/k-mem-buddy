@@ -1,6 +1,6 @@
 # k-mem-buddy
 
-K1008 · 伙伴分配器 · **v0.1.0** · K `>=0.8.5` · [MIT](LICENSE) · [生态目录](https://github.com/kense-labs/kense/tree/main/ecosystem)
+K1008 · 伙伴分配器 · **v0.1.1** · K `>=0.8.5` · [MIT](LICENSE) · [生态目录](https://github.com/kense-labs/kense/tree/main/ecosystem)
 
 二叉树伙伴分配器，按阶分裂 2^k 块并在释放时与相邻伙伴合并，拒绝重复归还。
 
@@ -11,7 +11,7 @@ K1008 · 伙伴分配器 · **v0.1.0** · K `>=0.8.5` · [MIT](LICENSE) · [生�
 在消费项目运行以下命令安装并锁定兼容版本，随后在源码中 `import mem_buddy;`：
 
 ```sh
-k add kense-labs/k-mem-buddy --version "^0.1.0"
+k add kense-labs/k-mem-buddy --version "^0.1.1"
 k lock
 k audit
 ```
