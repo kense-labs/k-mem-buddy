@@ -15,5 +15,11 @@ fn main() {
     assert(mem_buddy::coalesce_block(b, a1) == 0);
     assert(mem_buddy::coalesce_block(b, a1) == 3);
     assert(mem_buddy::coalesce_block(b, a2) == 0 && b.allocated_units == 0);
+    assert(mem_buddy::buddy_diagnostic(2) == "no contiguous buddy block available");
+    assert(mem_buddy::buddy_diagnostic(99) == "double free or misaligned buddy release");
+    let f1 = mem_buddy::split_block(b, 64);
+    assert(f1.ok);
+    let full = mem_buddy::split_block(b, 8);
+    assert(!full.ok && full.rc == 2);
     print("E2E OK");
 }

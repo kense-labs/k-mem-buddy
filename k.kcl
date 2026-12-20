@@ -1,6 +1,6 @@
 package {
     name = "mem_buddy"
-    version = "0.1.1"
+    version = "0.1.2"
     license = "MIT"
     edition = "2026"
     description = "K1008 K 伙伴分配器 (系统互操作 / 内存管理)"
