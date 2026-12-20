@@ -1,0 +1,8 @@
+{
+  "scope": "二叉树伙伴分配器，按阶分裂 2^k 块并在释放时与相邻伙伴合并，拒绝重复归还。",
+  "domain": "请求字节 0..65 与多轮分配/合并序列共 48 组伙伴分裂与回收用例。",
+  "mutant": [
+    "    if target_order < 0 || target_order > b.max_order {",
+    "    if target_order <= 0 || target_order > b.max_order {"
+  ]
+}
