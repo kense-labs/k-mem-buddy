@@ -1,7 +1,7 @@
 namespace mem_buddy;
 
 import std;
-import .internal.core;
+import .internal.mem_buddy_core;
 
 struct BuddyAlloc {
     min_block:       i64    = 8,
@@ -27,12 +27,12 @@ fn buddy_diagnostic(rc: i64) -> const u8[:] {
 }
 
 fn split_block(b: BuddyAlloc&, bytes: i64) -> BuddyBlock {
-    let target_order = core::required_order(bytes, b.min_block, b.max_order);
+    let target_order = mem_buddy_core::required_order(bytes, b.min_block, b.max_order);
     if target_order < 0 || target_order > b.max_order {
         return BuddyBlock { ok: false, rc: 1, .. };
     }
-    let span = core::block_units(target_order);
-    let total = core::block_units(b.max_order);
+    let span = mem_buddy_core::block_units(target_order);
+    let total = mem_buddy_core::block_units(b.max_order);
     var pos: i64 = 0;
     while pos + span <= total {
         var free = true;
@@ -52,7 +52,7 @@ fn split_block(b: BuddyAlloc&, bytes: i64) -> BuddyBlock {
 
 fn coalesce_block(b: BuddyAlloc&, blk: BuddyBlock) -> i64 {
     if !blk.ok || blk.order < 0 || blk.order > b.max_order { return 3; }
-    let span = core::block_units(blk.order);
+    let span = mem_buddy_core::block_units(blk.order);
     let idx = blk.offset / b.min_block;
     if blk.offset % (span * b.min_block) != 0 || idx < 0 || idx + span > 8 { return 3; }
     for j in 0..span {

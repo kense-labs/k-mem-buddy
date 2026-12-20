@@ -1,4 +1,4 @@
-namespace core;
+namespace mem_buddy_core;
 
 import std;
 
