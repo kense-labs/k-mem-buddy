@@ -19,14 +19,14 @@ struct BuddyBlock {
     size:   i64  = 0,
 }
 
-fn buddy_diagnostic(rc: i64) -> const u8[:] {
+inline fn buddy_diagnostic(rc: i64) -> const u8[:] {
     if rc == 0 { return "ok"; }
     if rc == 1 { return "invalid buddy request size"; }
     if rc == 2 { return "no contiguous buddy block available"; }
     return "double free or misaligned buddy release";
 }
 
-fn split_block(b: BuddyAlloc&, bytes: i64) -> BuddyBlock {
+inline fn split_block(b: BuddyAlloc&, bytes: i64) -> BuddyBlock {
     let target_order = mem_buddy_core::required_order(bytes, b.min_block, b.max_order);
     if target_order < 0 || target_order > b.max_order {
         return BuddyBlock { ok: false, rc: 1, .. };
@@ -37,10 +37,10 @@ fn split_block(b: BuddyAlloc&, bytes: i64) -> BuddyBlock {
     while pos + span <= total {
         var free = true;
         for j in 0..span {
-            if b.units[pos + j] != 0 { free = false; }
+            if b.units[(pos + j) & 7] != 0 { free = false; }
         }
         if free {
-            for j in 0..span { b.units[pos + j] = span; }
+            for j in 0..span { b.units[(pos + j) & 7] = span; }
             b.allocated_units += span;
             b.splits += (b.max_order - target_order);
             return BuddyBlock { ok: true, rc: 0, offset: pos * b.min_block, order: target_order, size: span * b.min_block };
@@ -50,15 +50,15 @@ fn split_block(b: BuddyAlloc&, bytes: i64) -> BuddyBlock {
     return BuddyBlock { ok: false, rc: 2, .. };
 }
 
-fn coalesce_block(b: BuddyAlloc&, blk: BuddyBlock) -> i64 {
+inline fn coalesce_block(b: BuddyAlloc&, blk: BuddyBlock) -> i64 {
     if !blk.ok || blk.order < 0 || blk.order > b.max_order { return 3; }
     let span = mem_buddy_core::block_units(blk.order);
     let idx = blk.offset / b.min_block;
     if blk.offset % (span * b.min_block) != 0 || idx < 0 || idx + span > 8 { return 3; }
     for j in 0..span {
-        if b.units[idx + j] != span { return 3; }
+        if b.units[(idx + j) & 7] != span { return 3; }
     }
-    for j in 0..span { b.units[idx + j] = 0; }
+    for j in 0..span { b.units[(idx + j) & 7] = 0; }
     b.allocated_units -= span;
     return 0;
 }
